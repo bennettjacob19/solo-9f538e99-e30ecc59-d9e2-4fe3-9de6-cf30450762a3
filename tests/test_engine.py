@@ -125,7 +125,8 @@ def test_mac_ops_and_reconnect() -> None:
     cleared = net.clear_mac()
     check("清空返回删除条数 > 0", cleared["removed"] > 0)
     check("清空后所有 MAC 表为空",
-          all(len(t) == 0 for t in net.mac_tables.values()))
+          all(all(len(t) == 0 for t in per_vlan.values())
+              for per_vlan in net.mac_tables.values()))
 
     r = frame(net, "H2", "H6")
     check("清空后首帧 H2->H6 泛洪送达", r.delivered and r.accept_count == 1)

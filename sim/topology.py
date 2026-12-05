@@ -1,18 +1,34 @@
-"""单 VLAN 环网演练：内置拓扑定义。
+"""环网演练：内置物理拓扑与场景定义。
 
-三台交换机成环（SW1-SW2-SW3），每台接两台主机，共 6 台主机。
-根桥固定为 SW1；互联链路带成本，转发树由 STP 式选举（根路径成本 +
-桥 ID  Tie-break）算出。
+物理拓扑固定：三台交换机成环（SW1-SW2-SW3），每台接两台主机，共 6 台
+主机；根桥固定 SW1，互联链路带成本，转发树由 STP 式选举算出。
 
-所有 MAC 均为内置演练地址，页面上不可改拓扑，只可拔插互联线。
+在同一物理拓扑上提供两个演练场景：
+* ring（单 VLAN 环网断链改道，原场景）：全部主机属 VLAN 1，6 个主机
+  6 个不同 MAC；
+* dual（双 VLAN 接入口改配）：H1/H3/H5 初始属 VLAN 10、H2/H4/H6 属
+  VLAN 20，且 H3 与 H4 的 MAC 相同（分属不同 VLAN 时合法）；互联线为
+  Trunk，同时承载两个 VLAN；接入口只收所属 VLAN 的帧。
+
+页面上不可改物理拓扑，只可拔插互联线（两场景均可）与在 dual 场景下
+批量改配主机 VLAN 归属。
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Dict, List
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
 
-VLAN_ID = 1
+# 场景 id
+SCENARIO_RING = "ring"
+SCENARIO_DUAL = "dual"
+
+# VLAN 常量
+VLAN_RING = 1
+DUAL_VLANS: Tuple[int, int] = (10, 20)
+DUAL_VLAN_A = 10
+DUAL_VLAN_B = 20
+
 ROOT_SWITCH_ID = "SW1"
 
 # 端口命名约定：
@@ -33,7 +49,7 @@ class SwitchSpec:
 class HostSpec:
     id: str
     name: str
-    mac: str
+    mac: str          # ring 场景（默认）MAC；dual 场景 MAC 由场景表覆盖
     switch_id: str
     port: str  # 接入端口 id（等于主机 id）
 
@@ -45,6 +61,18 @@ class LinkSpec:
     a: str  # 一端交换机 id
     b: str  # 另一端交换机 id
     cost: int = 1
+
+
+@dataclass(frozen=True)
+class ScenarioSpec:
+    """一个演练场景的静态定义（VLAN 归属的运行时改动由 engine 持有）。"""
+    id: str
+    name: str
+    vlans: Tuple[int, ...]
+    host_macs: Dict[str, str]          # host id -> MAC（大写）
+    initial_vlans: Dict[str, int]      # host id -> 初始 VLAN
+    reassignable: bool                 # 是否允许接入口改配
+    description: str
 
 
 SWITCHES: List[SwitchSpec] = [
@@ -70,8 +98,50 @@ LINKS: List[LinkSpec] = [
 
 SWITCH_BY_ID: Dict[str, SwitchSpec] = {s.id: s for s in SWITCHES}
 HOST_BY_ID: Dict[str, HostSpec] = {h.id: h for h in HOSTS}
-HOST_BY_MAC: Dict[str, HostSpec] = {h.mac.upper(): h for h in HOSTS}
 LINK_BY_ID: Dict[str, LinkSpec] = {l.id: l for l in LINKS}
+
+# ---------------------------------------------------------------------------
+# 场景定义
+# ---------------------------------------------------------------------------
+
+_RING_MACS: Dict[str, str] = {h.id: h.mac.upper() for h in HOSTS}
+_RING_VLANS: Dict[str, int] = {h.id: VLAN_RING for h in HOSTS}
+
+# dual 场景：H3/H4 MAC 相同（AA:BB:CC:00:00:03），分别落在 VLAN 10/20
+_DUAL_MACS: Dict[str, str] = dict(_RING_MACS)
+_DUAL_MACS["H4"] = "AA:BB:CC:00:00:03"
+_DUAL_VLANS: Dict[str, int] = {
+    "H1": DUAL_VLAN_A, "H3": DUAL_VLAN_A, "H5": DUAL_VLAN_A,
+    "H2": DUAL_VLAN_B, "H4": DUAL_VLAN_B, "H6": DUAL_VLAN_B,
+}
+
+SCENARIOS: Dict[str, ScenarioSpec] = {
+    SCENARIO_RING: ScenarioSpec(
+        id=SCENARIO_RING,
+        name="单 VLAN 环网断链改道",
+        vlans=(VLAN_RING,),
+        host_macs=_RING_MACS,
+        initial_vlans=_RING_VLANS,
+        reassignable=False,
+        description="全部主机属 VLAN 1；拔插互联线观察转发树重算与首帧改道。",
+    ),
+    SCENARIO_DUAL: ScenarioSpec(
+        id=SCENARIO_DUAL,
+        name="双 VLAN 接入口改配",
+        vlans=DUAL_VLANS,
+        host_macs=_DUAL_MACS,
+        initial_vlans=_DUAL_VLANS,
+        reassignable=True,
+        description=(
+            "H1/H3/H5 属 VLAN 10、H2/H4/H6 属 VLAN 20；H3 与 H4 MAC 相同；"
+            "互联线为 Trunk 同时承载两组 VLAN，可批量改配接入口归属。"
+        ),
+    ),
+}
+
+# 兼容旧引用（仅 ring 语义；新代码请通过 engine 的场景状态解析 MAC 属主）
+HOST_BY_MAC: Dict[str, HostSpec] = {h.mac.upper(): h for h in HOSTS}
+VLAN_ID = VLAN_RING
 
 # 每台交换机上的接入主机
 HOSTS_ON_SWITCH: Dict[str, List[HostSpec]] = {}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T04:38:47",
+  "generated_at": "2026-12-05T21:26:00",
   "base_url": "http://127.0.0.1:8000",
   "summary": {
     "checks_total": 54,
@@ -83,7 +83,7 @@
       "phase": "阶段 1：先学地址（4 帧建立 MAC 表）",
       "name": "学习后 S3 经 L13 学到 H3（绕根的旧树路径）",
       "ok": true,
-      "detail": "{'hits': 1, 'last_frame': 3, 'learn_count': 1, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L13', 'port_kind': 'uplink', 'port_label': 'L13（S1↔S3 互联线）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW1'}"
+      "detail": "{'hits': 1, 'last_frame': 3, 'learn_count': 1, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L13', 'port_kind': 'uplink', 'port_label': 'L13（S1↔S3 互联线，Trunk）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW1', 'vlan': 1}"
     },
     {
       "phase": "阶段 1：先学地址（4 帧建立 MAC 表）",
@@ -113,7 +113,7 @@
       "phase": "阶段 2：拔下 L12（S1↔S2），观察转发树重算",
       "name": "关键要求：S3 的旧表项 H3→L13 被判定失效",
       "ok": true,
-      "detail": "{'hits': 1, 'last_frame': 3, 'learn_count': 1, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L13', 'port_kind': 'uplink', 'port_label': 'L13（S1↔S3 互联线）', 'stale_reason': '换树后到 主机 H3（SW2）的首跳已变为 L23，旧表项仍指向 L13（该端口当前仍可转发，但方向已过时）；当前树路径：SW3-L23-SW2', 'status': 'stale', 'target_switch': 'SW1'}"
+      "detail": "{'hits': 1, 'last_frame': 3, 'learn_count': 1, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L13', 'port_kind': 'uplink', 'port_label': 'L13（S1↔S3 互联线，Trunk）', 'stale_reason': '换树后到 主机 H3（SW2）的首跳已变为 L23，旧表项仍指向 L13（该端口当前仍可转发，但方向已过时）；当前树路径：SW3-L23-SW2', 'status': 'stale', 'target_switch': 'SW1', 'vlan': 1}"
     },
     {
       "phase": "阶段 2：拔下 L12（S1↔S2），观察转发树重算",
@@ -239,13 +239,13 @@
       "phase": "阶段 4：再发需要改道的主机（首帧改道 + 备用线泛洪计数）",
       "name": "S3 的 H3 表项已被入端口学习刷新为 L23（有效）",
       "ok": true,
-      "detail": "{'hits': 1, 'last_frame': 9, 'learn_count': 2, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW2'}"
+      "detail": "{'hits': 1, 'last_frame': 9, 'learn_count': 2, 'learned_frame': 3, 'mac': 'AA:BB:CC:00:00:03', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线，Trunk）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW2', 'vlan': 1}"
     },
     {
       "phase": "阶段 4：再发需要改道的主机（首帧改道 + 备用线泛洪计数）",
       "name": "S2 的 H5 表项为 L23（有效）",
       "ok": true,
-      "detail": "{'hits': 1, 'last_frame': 7, 'learn_count': 2, 'learned_frame': 4, 'mac': 'AA:BB:CC:00:00:05', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW3'}"
+      "detail": "{'hits': 1, 'last_frame': 7, 'learn_count': 2, 'learned_frame': 4, 'mac': 'AA:BB:CC:00:00:05', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线，Trunk）', 'stale_reason': None, 'status': 'fresh', 'target_switch': 'SW3', 'vlan': 1}"
     },
     {
       "phase": "阶段 4：再发需要改道的主机（首帧改道 + 备用线泛洪计数）",
@@ -257,7 +257,7 @@
       "phase": "阶段 5：MAC 表维护（只删失效项 / 清空）",
       "name": "只删失效项删除至少 1 条（SW1 的 H3→L12）",
       "ok": true,
-      "detail": "[{'mac': 'AA:BB:CC:00:00:03', 'port': 'L12', 'reason': '互联线 L12 已拔线（端口 down）', 'switch': 'SW1'}]"
+      "detail": "[{'mac': 'AA:BB:CC:00:00:03', 'port': 'L12', 'reason': '互联线 L12 已拔线（端口 down）', 'switch': 'SW1', 'vlan': 1}]"
     },
     {
       "phase": "阶段 5：MAC 表维护（只删失效项 / 清空）",
@@ -305,7 +305,7 @@
       "phase": "阶段 6：接回 L12，核对树恢复与恢复后通信",
       "name": "接回后 SW2 的 H2→L23 按恢复树标记失效（L23 本端仍为指定转发口）",
       "ok": true,
-      "detail": "{'hits': 0, 'last_frame': 10, 'learn_count': 1, 'learned_frame': 10, 'mac': 'AA:BB:CC:00:00:02', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线）', 'stale_reason': '端口 L23 不在当前转发树上', 'status': 'stale', 'target_switch': 'SW3'}"
+      "detail": "{'hits': 0, 'last_frame': 10, 'learn_count': 1, 'learned_frame': 10, 'mac': 'AA:BB:CC:00:00:02', 'port': 'L23', 'port_kind': 'uplink', 'port_label': 'L23（S2↔S3 环回备用线，Trunk）', 'stale_reason': '端口 L23 不在当前转发树上', 'status': 'stale', 'target_switch': 'SW3', 'vlan': 1}"
     },
     {
       "phase": "阶段 6：接回 L12，核对树恢复与恢复后通信",
@@ -336,7 +336,7 @@
     {
       "tag": "learn",
       "seq": 1,
-      "id": "F0001-64179b",
+      "id": "F0001-634e12",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
@@ -351,7 +351,7 @@
     {
       "tag": "learn",
       "seq": 2,
-      "id": "F0002-2b741f",
+      "id": "F0002-98d857",
       "src": "H3",
       "dst": "H1",
       "delivered": true,
@@ -365,7 +365,7 @@
     {
       "tag": "learn",
       "seq": 3,
-      "id": "F0003-cf6551",
+      "id": "F0003-2ee09d",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -380,7 +380,7 @@
     {
       "tag": "learn",
       "seq": 4,
-      "id": "F0004-c90436",
+      "id": "F0004-97300c",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -395,7 +395,7 @@
     {
       "tag": "unchanged",
       "seq": 5,
-      "id": "F0005-cba582",
+      "id": "F0005-e5cd75",
       "src": "H1",
       "dst": "H5",
       "delivered": true,
@@ -409,7 +409,7 @@
     {
       "tag": "unchanged-rev",
       "seq": 6,
-      "id": "F0006-67aad4",
+      "id": "F0006-a5744d",
       "src": "H5",
       "dst": "H1",
       "delivered": true,
@@ -423,7 +423,7 @@
     {
       "tag": "reroute-trap",
       "seq": 7,
-      "id": "F0007-4a2de0",
+      "id": "F0007-5273b6",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -438,7 +438,7 @@
     {
       "tag": "reroute-root",
       "seq": 8,
-      "id": "F0008-c98043",
+      "id": "F0008-beb462",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
@@ -453,7 +453,7 @@
     {
       "tag": "relearn",
       "seq": 9,
-      "id": "F0009-c36338",
+      "id": "F0009-274157",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -467,7 +467,7 @@
     {
       "tag": "after-clear",
       "seq": 10,
-      "id": "F0010-7d20f2",
+      "id": "F0010-b13040",
       "src": "H2",
       "dst": "H6",
       "delivered": true,
@@ -482,7 +482,7 @@
     {
       "tag": "reconnect-first",
       "seq": 11,
-      "id": "F0011-0f84cc",
+      "id": "F0011-2e4268",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -497,7 +497,7 @@
     {
       "tag": "reconnect-relearn",
       "seq": 12,
-      "id": "F0012-acf5ef",
+      "id": "F0012-8ca392",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -512,7 +512,7 @@
     {
       "tag": "reconnect-unicast",
       "seq": 13,
-      "id": "F0013-abb4e5",
+      "id": "F0013-1df9bc",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
@@ -535,8 +535,10 @@
         "SW2": "ROOT"
       },
       "flood": 3,
+      "flood_v1": 3,
       "total": 7,
-      "unicast": 4
+      "unicast": 4,
+      "unicast_v1": 4
     },
     {
       "id": "L13",
@@ -548,8 +550,10 @@
         "SW3": "ROOT"
       },
       "flood": 6,
+      "flood_v1": 6,
       "total": 10,
-      "unicast": 4
+      "unicast": 4,
+      "unicast_v1": 4
     },
     {
       "id": "L23",
@@ -561,8 +565,10 @@
         "SW3": "BLOCKING"
       },
       "flood": 3,
+      "flood_v1": 3,
       "total": 4,
-      "unicast": 1
+      "unicast": 1,
+      "unicast_v1": 1
     }
   ],
   "final_stats": {

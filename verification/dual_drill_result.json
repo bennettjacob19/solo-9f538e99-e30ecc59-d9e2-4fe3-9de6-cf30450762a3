@@ -1,0 +1,465 @@
+{
+  "generated_at": "2026-12-05T21:26:00",
+  "base_url": "http://127.0.0.1:8000",
+  "scenario": "dual",
+  "summary": {
+    "checks_total": 54,
+    "passed": 54,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "/healthz 正常",
+      "ok": true,
+      "detail": "{'ok': True, 'service': 'vlan-ring-drill', 'status': 'running'}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "切换 dual 成功",
+      "ok": true,
+      "detail": "{'action': {'event': '双 VLAN 场景已加载：H1/H3/H5 属 VLAN 10，H2/H4/H6 属 VLAN 20；H3 与 H4 MAC 相同（AA:BB:CC:00:00:03），互联线为 Trunk', 'scenario': 'dual', 'scenario_name': '双 VLAN 接入口改配'}, 'ok': True, 'state': {'fra"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "VLAN 集合为 [10,20]",
+      "ok": true,
+      "detail": "[10, 20]"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H1 初始属 VLAN 10",
+      "ok": true,
+      "detail": "{'id': 'H1', 'initial_vlan': 10, 'mac': 'AA:BB:CC:00:00:01', 'name': '主机 H1', 'port': 'H1', 'switch': 'SW1', 'switch_name': 'S1 根桥', 'vlan': 10}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H3 初始属 VLAN 10",
+      "ok": true,
+      "detail": "{'id': 'H3', 'initial_vlan': 10, 'mac': 'AA:BB:CC:00:00:03', 'name': '主机 H3', 'port': 'H3', 'switch': 'SW2', 'switch_name': 'S2', 'vlan': 10}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H5 初始属 VLAN 10",
+      "ok": true,
+      "detail": "{'id': 'H5', 'initial_vlan': 10, 'mac': 'AA:BB:CC:00:00:05', 'name': '主机 H5', 'port': 'H5', 'switch': 'SW3', 'switch_name': 'S3', 'vlan': 10}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H2 初始属 VLAN 20",
+      "ok": true,
+      "detail": "{'id': 'H2', 'initial_vlan': 20, 'mac': 'AA:BB:CC:00:00:02', 'name': '主机 H2', 'port': 'H2', 'switch': 'SW1', 'switch_name': 'S1 根桥', 'vlan': 20}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H4 初始属 VLAN 20",
+      "ok": true,
+      "detail": "{'id': 'H4', 'initial_vlan': 20, 'mac': 'AA:BB:CC:00:00:03', 'name': '主机 H4', 'port': 'H4', 'switch': 'SW2', 'switch_name': 'S2', 'vlan': 20}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H6 初始属 VLAN 20",
+      "ok": true,
+      "detail": "{'id': 'H6', 'initial_vlan': 20, 'mac': 'AA:BB:CC:00:00:06', 'name': '主机 H6', 'port': 'H6', 'switch': 'SW3', 'switch_name': 'S3', 'vlan': 20}"
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "H3 与 H4 MAC 相同（…0003）",
+      "ok": true,
+      "detail": [
+        "AA:BB:CC:00:00:03",
+        "AA:BB:CC:00:00:03"
+      ]
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "互联线为 Trunk 承载 VLAN10/20",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "初始转发树 L12+L13",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 0：切换 dual 场景并核对初始配置",
+      "name": "初始计数全 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "H1→…0003 送达且目标仅收 1 次",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "VLAN10 帧只由 H3 接受",
+      "ok": true,
+      "detail": "['H3']"
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "H4 收不到任何副本（接入口 VLAN 过滤）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "收据只含 VLAN10 主机",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "H2→…0003（VLAN20）只由 H4 接受、仅 1 次",
+      "ok": true,
+      "detail": "['H4']"
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "H3 不收 VLAN20 帧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "未知 MAC 泛洪但不送达",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 1：同 MAC 跨 VLAN，实际收件人按源 VLAN 判定",
+      "name": "未知 MAC 副本仅限同 VLAN10（H3/H5）",
+      "ok": true,
+      "detail": "{'H3', 'H5'}"
+    },
+    {
+      "phase": "阶段 2：各 VLAN 独立学址",
+      "name": "SW1 的 VLAN10 表含 …0003",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 2：各 VLAN 独立学址",
+      "name": "SW1 的 VLAN20 表含 …0003（独立共存）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 2：各 VLAN 独立学址",
+      "name": "SW3 的 VLAN10 表含 …0003",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 2：各 VLAN 独立学址",
+      "name": "SW3 的 VLAN20 表含 …0003（独立共存）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 2：各 VLAN 独立学址",
+      "name": "VLAN10 H5→H3 纯单播送达（无泛洪副本、有单播副本）",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "冲突返回 HTTP 409",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "冲突明细定位 VLAN20/…0003/H3+H4",
+      "ok": true,
+      "detail": "[{'hosts': ['H3', 'H4'], 'mac': 'AA:BB:CC:00:00:03', 'vlan': 20}]"
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "拒绝后 H3/H1 归属不变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "拒绝后 MAC 表条数不变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "拒绝后帧计数不变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 3：同 VLAN MAC 冲突整批拒绝",
+      "name": "拒绝后链路泛洪计数不变",
+      "ok": true,
+      "detail": "{'L12': 5, 'L13': 5, 'L23': 0}"
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "对调应用成功 applied=True",
+      "ok": true,
+      "detail": "{'action': {'affected_vlans': [10, 20], 'applied': True, 'assignments': {'H1': 10, 'H2': 20, 'H3': 20, 'H4': 10, 'H5': 10, 'H6': 20}, 'changes': [{'host': 'H3', 'host_name': '主机 H3', 'new_vlan': 20, '"
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "受影响 VLAN = [10,20]，keep 不删表项",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "快照 H3=VLAN20、H4=VLAN10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "改配不清零计数（历史帧仍在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "SW2 旧接入口表项 H3/VLAN10 标记失效",
+      "ok": true,
+      "detail": "{'hits': 2, 'last_frame': 6, 'learn_count': 2, 'learned_frame': 4, 'mac': 'AA:BB:CC:00:00:03', 'port': 'H3', 'port_kind': 'access', 'port_label': '主机 H3 接入端口（VLAN 10）', 'stale_reason': '主机 H3 已从 VLAN 10 改配到 VLAN 20，该接入端口不再收 VLAN 10 的帧', 'status': 'stale', 'target_switch': 'SW2', 'vlan': 10}"
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "对调后 H1→…0003 收件人变为 H4、恰好一次",
+      "ok": true,
+      "detail": "['H4']"
+    },
+    {
+      "phase": "阶段 4：H3↔H4 批量对调生效（keep 策略）",
+      "name": "H3 已在 VLAN20，不收该 VLAN10 帧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 5：keep 保留有效表项 / clear 清受影响 VLAN",
+      "name": "keep 下同 VLAN 仍连通目标 H5→H1 恰好收一次且纯单播",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "phase": "阶段 5：keep 保留有效表项 / clear 清受影响 VLAN",
+      "name": "clear 对调 applied 且删除表项 >0",
+      "ok": true,
+      "detail": "{'action': {'affected_vlans': [10, 20], 'applied': True, 'assignments': {'H1': 10, 'H2': 20, 'H3': 10, 'H4': 20, 'H5': 10, 'H6': 20}, 'changes': [{'host': 'H3', 'host_name': '主机 H3', 'new_vlan': 10, '"
+    },
+    {
+      "phase": "阶段 5：keep 保留有效表项 / clear 清受影响 VLAN",
+      "name": "clear 后 MAC 表为空（VLAN10/20 都受影响）",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "phase": "阶段 5：keep 保留有效表项 / clear 清受影响 VLAN",
+      "name": "清表后首帧泛洪送达 H3（归属已调回）、恰好一次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 5：keep 保留有效表项 / clear 清受影响 VLAN",
+      "name": "清表后首帧确有泛洪副本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 6：按 VLAN 的 MAC 表 / 收帧 / 链路泛洪计数",
+      "name": "vlan_stats 分别统计 VLAN10/20 发帧",
+      "ok": true,
+      "detail": "{'10': {'delivered': 8, 'sent': 9}, '20': {'delivered': 3, 'sent': 3}}"
+    },
+    {
+      "phase": "阶段 6：按 VLAN 的 MAC 表 / 收帧 / 链路泛洪计数",
+      "name": "链路统计含按 VLAN 键 flood_v10/flood_v20",
+      "ok": true,
+      "detail": "{'flood': 6, 'flood_v10': 4, 'flood_v20': 2, 'total': 11, 'unicast': 5, 'unicast_v10': 4, 'unicast_v20': 1}"
+    },
+    {
+      "phase": "阶段 6：按 VLAN 的 MAC 表 / 收帧 / 链路泛洪计数",
+      "name": "按 VLAN 计数之和等于总量",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 6：按 VLAN 的 MAC 表 / 收帧 / 链路泛洪计数",
+      "name": "帧记录可按 VLAN 过滤（两类都存在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 6：按 VLAN 的 MAC 表 / 收帧 / 链路泛洪计数",
+      "name": "所有 VLAN20 帧的收据不含 VLAN10 主机",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 7：切回 ring 场景确认复位",
+      "name": "切回 ring 后 vlans=[1]",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 7：切回 ring 场景确认复位",
+      "name": "切换即复位：帧计数归零、MAC 表清空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 7：切回 ring 场景确认复位",
+      "name": "链路全在线、树复原 L12+L13",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 7：切回 ring 场景确认复位",
+      "name": "ring 下 H4 MAC 恢复为 …0004",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "阶段 7：切回 ring 场景确认复位",
+      "name": "ring 场景拒绝改配（400）",
+      "ok": true,
+      "detail": "400"
+    }
+  ],
+  "frames": [
+    {
+      "tag": "same-mac-v10",
+      "seq": 1,
+      "vlan": 10,
+      "src": "H1",
+      "dst_mac": "AA:BB:CC:00:00:03",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H3"
+      ],
+      "flood": {
+        "L12": 1,
+        "L13": 1
+      },
+      "unicast": {}
+    },
+    {
+      "tag": "same-mac-v20",
+      "seq": 2,
+      "vlan": 20,
+      "src": "H2",
+      "dst_mac": "AA:BB:CC:00:00:03",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H4"
+      ],
+      "flood": {
+        "L12": 1,
+        "L13": 1
+      },
+      "unicast": {}
+    },
+    {
+      "tag": "unknown-mac",
+      "seq": 3,
+      "vlan": 10,
+      "src": "H1",
+      "dst_mac": "AA:BB:CC:99:99:99",
+      "delivered": false,
+      "accept_count": 0,
+      "accepted_by": [],
+      "flood": {
+        "L12": 1,
+        "L13": 1
+      },
+      "unicast": {}
+    },
+    {
+      "tag": "v10-unicast",
+      "seq": 9,
+      "vlan": 10,
+      "src": "H5",
+      "dst_mac": "AA:BB:CC:00:00:03",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H3"
+      ],
+      "flood": {},
+      "unicast": {
+        "L12": 1,
+        "L13": 1
+      }
+    },
+    {
+      "tag": "after-swap",
+      "seq": 10,
+      "vlan": 10,
+      "src": "H1",
+      "dst_mac": "AA:BB:CC:00:00:03",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H4"
+      ],
+      "flood": {},
+      "unicast": {
+        "L12": 1
+      }
+    },
+    {
+      "tag": "keep-unicast",
+      "seq": 11,
+      "vlan": 10,
+      "src": "H5",
+      "dst_mac": "AA:BB:CC:00:00:01",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H1"
+      ],
+      "flood": {},
+      "unicast": {
+        "L13": 1
+      }
+    },
+    {
+      "tag": "after-clear",
+      "seq": 12,
+      "vlan": 10,
+      "src": "H1",
+      "dst_mac": "AA:BB:CC:00:00:03",
+      "delivered": true,
+      "accept_count": 1,
+      "accepted_by": [
+        "H3"
+      ],
+      "flood": {
+        "L12": 1,
+        "L13": 1
+      },
+      "unicast": {}
+    }
+  ],
+  "final_stats": {
+    "frames_delivered": 0,
+    "frames_sent": 0,
+    "frames_undelivered": 0,
+    "link_flood_total": 0,
+    "link_unicast_total": 0,
+    "mac_entries_total": 0,
+    "stale_entries": 0
+  }
+}

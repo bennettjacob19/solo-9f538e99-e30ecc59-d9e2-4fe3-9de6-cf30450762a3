@@ -1,5 +1,5 @@
-"""单 VLAN 环网断链改道演练模拟包。"""
+"""环网断链改道 / 双 VLAN 接入口改配演练模拟包。"""
 
-from .engine import Network
+from .engine import Network, ReassignConflict
 
-__all__ = ["Network"]
+__all__ = ["Network", "ReassignConflict"]

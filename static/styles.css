@@ -366,6 +366,107 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px
   color: var(--muted); font-size: 12px;
 }
 
+/* ---------- 通用隐藏 / VLAN 配色 ---------- */
+.hidden { display: none !important; }
+:root {
+  --vlan10: #38bdf8;   /* VLAN 10：蓝 */
+  --vlan20: #fb923c;   /* VLAN 20：橙 */
+}
+.vlan-chip {
+  display: inline-flex; align-items: center;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px; font-weight: 800; border-radius: 999px;
+  padding: 1px 8px; border: 1px solid; white-space: nowrap;
+}
+.vlan-chip.vlan-10 { color: #bae6fd; border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.14); }
+.vlan-chip.vlan-20 { color: #fed7aa; border-color: rgba(251,146,60,.55); background: rgba(251,146,60,.14); }
+.vlan-chip.mini { padding: 0 7px; font-size: 10.5px; }
+.vlan-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin: 0 4px 0 10px; }
+.vlan-dot.v10 { background: var(--vlan10); box-shadow: 0 0 7px rgba(56,189,248,.8); }
+.vlan-dot.v20 { background: var(--vlan20); box-shadow: 0 0 7px rgba(251,146,60,.8); }
+.vlan-legend { display: inline-flex; align-items: center; }
+.access-line.vlan-10 { stroke: rgba(56,189,248,.75); stroke-width: 2.2; }
+.access-line.vlan-20 { stroke: rgba(251,146,60,.75); stroke-width: 2.2; }
+.host-node.vlan-10 .host-circle { stroke: var(--vlan10); }
+.host-node.vlan-20 .host-circle { stroke: var(--vlan20); }
+.host-node.vlan-10.pick-dst .host-circle, .host-node.vlan-10.pick-src .host-circle {
+  stroke: var(--vlan10); filter: drop-shadow(0 0 10px rgba(56,189,248,.9));
+}
+.host-node.vlan-20.pick-dst .host-circle, .host-node.vlan-20.pick-src .host-circle {
+  stroke: var(--vlan20); filter: drop-shadow(0 0 10px rgba(251,146,60,.9));
+}
+.warn-text { color: var(--warn); }
+
+/* ---------- 场景切换条 ---------- */
+.scenario-bar {
+  max-width: 1560px; margin: 16px auto 0; padding: 12px 18px;
+}
+.scenario-switch { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.scn-btn {
+  appearance: none; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+  padding: 9px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+  transition: all .15s ease;
+}
+.scn-btn:hover { border-color: #3b5585; color: var(--text); }
+.scn-btn.active {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 6px 18px rgba(14,165,233,.35);
+}
+.scenario-bar .hint { margin-top: 8px; }
+
+/* ---------- VLAN 筛选按钮 ---------- */
+.vlan-filter { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.vlan-filter.small .vf-btn { padding: 3px 9px; font-size: 11.5px; }
+.vf-btn {
+  appearance: none; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+  padding: 5px 11px; border-radius: 999px; font-size: 12px;
+}
+.vf-btn.active { color: #a5e3ff; border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.16); font-weight: 700; }
+
+/* ---------- 按 VLAN 概览行 ---------- */
+.vlan-stat-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.vlan-stat-row {
+  display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px;
+  background: var(--card-2);
+}
+.vlan-stat-row b { color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* ---------- 双 VLAN 改配面板 ---------- */
+.reassign-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px; margin-bottom: 12px;
+}
+.reassign-item {
+  border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+  background: var(--card-2); display: flex; flex-direction: column; gap: 6px;
+}
+.reassign-item.vlan-10 { border-left: 3px solid var(--vlan10); }
+.reassign-item.vlan-20 { border-left: 3px solid var(--vlan20); }
+.reassign-item.changed { outline: 1px dashed var(--warn); background: rgba(251,191,36,.07); }
+.ri-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ri-host { font-weight: 800; }
+.ri-mac { font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ri-sub { font-size: 11.5px; color: var(--muted); }
+.reassign-item select { min-width: 0; width: 100%; padding: 7px 32px 7px 10px; font-size: 13px; }
+.reassign-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.reassign-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.reassign-policy { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.radio-line { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.conflict-box {
+  border: 1px solid rgba(248,113,113,.6); background: rgba(248,113,113,.12);
+  border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; color: #fecaca; font-size: 12.8px;
+}
+.conflict-box ul { margin: 6px 0 0; padding-left: 20px; }
+.conflict-title { font-weight: 800; }
+.ev-tag.vlan_drop { background: rgba(251,146,60,.22); color: #fed7aa; }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1180px) {
   .layout { grid-template-columns: 1fr; }

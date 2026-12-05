@@ -158,3 +158,97 @@ docker compose up --build                 # 然后 python3 -I scripts/verify_dri
 - 若在具备 Docker 的机器上复核：`docker compose up --build` 后，
   宿主机执行 `python3 -I scripts/verify_drill.py --base http://localhost:8000`
   应同样得到 54/54。
+
+---
+
+# 双 VLAN 接入口改配场景 · 增量核对报告（2026-12-05）
+
+- 任务：在原演练页新增双 VLAN 接入口改配场景——H1/H3/H5 初始 VLAN 10、
+  H2/H4/H6 初始 VLAN 20，H3/H4 MAC 相同，Trunk 承载两组；批量改配按整份
+  配置校验同 VLAN MAC 唯一性、冲突整批拒绝；H3↔H4 对调生效；各 VLAN 独立
+  学址、按原转发树单播/泛洪，接入口只收所属 VLAN；可选清除/保留受影响 VLAN
+  表项，同 VLAN 连通目标下一帧恰好收一次；按 VLAN 查 MAC 表/收帧/链路泛洪数，
+  改配不清零计数，场景切换复位；Docker Compose 启动；自测同地址收发、批量
+  对调、冲突拒绝。
+- 结论：**功能全部做成；六层自动化核对共 665 项断言全部通过**
+  （单 VLAN 内核 255 + 双 VLAN 内核 270 + API 23/29 + 两个 HTTP 端到端各 54 +
+  浏览器 DOM 35），原单 VLAN 行为零回归。
+
+## 一、做成的事项（需求对照）
+
+| 需求 | 实现 | 位置 |
+|---|---|---|
+| 双场景共存、页面切换并复位 | 顶部场景切换条；`POST /api/scenario`，切换即 `reset()`，链路/归属/表/帧/计数全复位 | `server.py`、`static/app.js`、`sim/engine.py` |
+| H1/H3/H5=VLAN10、H2/H4/H6=VLAN20 初始归属 | 场景静态定义 + 引擎可变 `host_vlan` | `sim/topology.py` `SCENARIOS`、`engine.py` |
+| H3/H4 MAC 相同（…0003） | dual 场景 MAC 表覆盖 H4；ring 场景仍为不同 MAC，切换互不污染 | `sim/topology.py` |
+| Trunk 互联线承载两组 VLAN | 跨链路帧不过滤 VLAN，快照 `trunk_vlans:[10,20]`；接入口按帧 VLAN 过滤 | `sim/engine.py` `arrive()/deliver_host()` |
+| 批量调整主机归属 | 改配面板 6 个主机 VLAN 下拉 + 预置对调；`POST /api/vlan/reassign` | `templates/index.html`、`static/app.js`、`server.py` |
+| 整份配置校验同 VLAN MAC 唯一、冲突整批拒绝 | 先组装候选配置再按 `(VLAN,MAC)` 查重；冲突抛 `ReassignConflict`→HTTP 409，归属/表/计数均不变 | `engine.py` `reassign_hosts()` |
+| H3↔H4 对调生效 | 对调后同 VLAN 仍唯一，原子生效；实测 H1→…0003 收件人由 H3 变 H4 | 端到端阶段 4 |
+| 各 VLAN 独立学址 | MAC 表结构 `mac_tables[sw][vlan][mac]`，同 MAC 在 VLAN10/20 各有独立表项 | `engine.py` |
+| 按原转发树单播和泛洪 | 沿用 `tree.py` 同一棵物理树；泛洪出口 = 同 VLAN 主机口 + 树上 Trunk 口（除入端口） | `engine.py` |
+| 接入口只收所属 VLAN 的帧 | 泛洪出口跳过异 VLAN 主机口，`deliver_host` 再做一次 VLAN 双保险（轨迹记 `vlan_drop`） | `engine.py` |
+| 选源主机和目的 MAC 发帧，收件人按源 VLAN 判定 | dst 支持主机 id 或裸 MAC（正则校验）；实测 H1→…0003 收 H3、H2→…0003 收 H4 | `engine.py` `_resolve_dst()` |
+| 清除受影响 VLAN 表项 / 保留有效表项 | `mac_policy=clear/keep`；受影响 VLAN = 变更主机新旧 VLAN 并集；失效项标 stale 不被错误单播 | `engine.py` `reassign_hosts()` |
+| 同 VLAN 连通目标下一帧恰好一次 | keep 下 H5→H1 纯单播收 1 次；clear 后首帧泛洪也收 1 次；守卫保证 accept_count≤1 | 内核 D6、端到端阶段 5 |
+| 按 VLAN 查 MAC 表/收帧/链路泛洪数 | 三组 VLAN 筛选器；链路统计新增 `flood_v10/flood_v20`、`unicast_v10/v20`，分 VLAN 之和等于总量 | `static/app.js`、`engine.py` |
+| 改配不清零计数 | 改配只动归属与（可选）表项，`link_stats/total_sent/vlan_stats` 全部保留，有断言 | 内核 D8、端到端阶段 3/4 |
+| Docker Compose 启动 | 代码目录结构未变，原 Dockerfile/compose 直接可用（无新增依赖） | `Dockerfile`、`docker-compose.yml` |
+
+### 关键设计点
+
+1. **同 MAC 为什么不冲突也不会串**：学习与查表都带 VLAN 维度，
+   `…0003` 在 SW1 的 VLAN10 表指向 H3 方向、VLAN20 表指向 H4 方向，是两条
+   独立 `MacEntry`；帧的 VLAN 在源主机注入时确定，全程只查该 VLAN 的表。
+2. **冲突原子性**：`reassign_hosts()` 在写任何状态前先算出整份候选配置并
+   完成查重，冲突直接抛异常，调用方（Flask 409 / 页面红框）拿到冲突明细，
+   引擎内不产生中间态。
+3. **改配后的失效表项**：SW2 上旧的 `VLAN10 …0003→H3 接入口` 在 H3 改到
+   VLAN20 后被 `entry_staleness()` 判失效（原因写明主机已改配），首帧不会
+   被错误单播到 H3，而是泛洪送达新属主 H4，随后学习刷新——与断链改道同一套
+   “保留旧项、显式标失效、首帧泛洪兜底”的教学语义。
+
+## 二、实测结果（全部本次实际执行）
+
+### 2.1 自动化核对汇总
+
+| 层 | 命令 | 结果 |
+|---|---|---|
+| 单 VLAN 内核回归 | `python3 -I tests/test_engine.py` | **255 通过 / 0 失败**（零回归） |
+| 双 VLAN 内核 | `python3 -I tests/test_dual_vlan.py` | **270 通过 / 0 失败**：初始配置、同 MAC 隔离、独立学址、冲突原子拒绝、对调生效、keep/clear 策略、未知 MAC  VLAN 内泛洪、计数保留、场景复位、90 帧随机压测、双 VLAN 拔线改道 |
+| Flask 路由 | `test_api.py` / `test_api_dual.py` | **23 / 29 通过，0 失败**（含 409 冲突、400 非法 VLAN、404 非法目的、按 VLAN 清表） |
+| HTTP 端到端 | `verify_drill.py` / `verify_dual_vlan.py` 对真实运行服务 | **各 54 通过 / 0 失败**，证据落盘 `verification/` |
+| 真实前端 | jsdom 加载 :8000 真实页面模拟点击 | **35 项检查全部通过、0 window error**（脚本在 `/tmp/ui-smoke/smoke_dual.mjs`，不计入交付目录） |
+
+### 2.2 三个必测场景的实测结论
+
+- **同地址收发**：`H1→AA:BB:CC:00:00:03`（VLAN10）仅 H3 接受 1 次，H4 无任何
+  收据；`H2→同 MAC`（VLAN20）仅 H4 接受；未知 MAC `…99:99` 在 VLAN10 内泛洪
+  到 H3/H5、不送达，VLAN20 主机无副本。
+- **批量对调**：预置 H3↔H4 并应用后，快照 H3=VLAN20、H4=VLAN10；再发
+  `H1→…0003` 收件人变为 H4 且恰好 1 次；SW2 旧接入口表项带“已从 VLAN 10
+  改配”失效原因。
+- **冲突拒绝**：把 H3 改到 VLAN20（与 H4 同 MAC 同 VLAN，同时夹带 H1 的
+  正常变更）返回 409 与冲突明细；拒绝后主机归属、MAC 表条数、帧计数、链路
+  泛洪计数逐项断言均与拒绝前一致。
+
+### 2.3 前端冒烟抓到并修复的真实缺陷
+
+- dual 场景初始源/目的可能同时落到同 VLAN 第一个主机（H1→H1），首帧即报
+  “源目相同”：已在 `renderSelects()` 中加入源目相同时自动顺延目的主机的
+  逻辑，修复后冒烟全绿。
+
+## 三、待补项
+
+1. **Docker 构建/运行仍未在本沙箱执行**：环境无 docker 二进制（与上轮相同），
+   本次未引入新依赖、未改容器入口，已用 `python3 server.py` 与同款 gunicorn
+   语义在本地验证；需在带 Docker 的机器跑一次
+   `docker compose up --build` + 两个核对脚本闭环。
+2. **未做真实浏览器人工目视**：jsdom 覆盖了切换/收发/冲突/对调/筛选/复位的
+   DOM 行为且无 JS 错误，但 VLAN 蓝/橙着色、SVG 动画建议 Chrome/Firefox 人工过一眼。
+3. **未建模 802.1Q 标签细节与动态 Trunk 允许列表**：本演练 Trunk 固定承载场景
+   内全部 VLAN；接入口为单一 untagged VLAN（access 口语义），未模拟 tagged
+   access、native VLAN 等高级情形。
+4. **主机 MAC 不可在页面修改**：双 VLAN 的同 MAC 前提由场景静态定义给出；
+   题目只要求改 VLAN 归属，MAC 编辑未开放。
+5. **尚未 git 提交**：按约定未主动 commit，需要时可在审阅后提交。

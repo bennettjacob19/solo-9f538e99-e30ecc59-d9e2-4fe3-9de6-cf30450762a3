@@ -34,7 +34,7 @@ def main():
     r = client.get("/healthz")
     check("/healthz 200", r.status_code == 200 and r.get_json()["ok"] is True, r.status_code)
     r = client.get("/")
-    check("/ 返回 HTML", r.status_code == 200 and "单 VLAN" in r.data.decode("utf-8"), r.status_code)
+    check("/ 返回 HTML", r.status_code == 200 and "环网演练台" in r.data.decode("utf-8"), r.status_code)
     r = client.get("/static/app.js")
     check("静态 app.js 可访问", r.status_code == 200 and b"sendFrame" in r.data, r.status_code)
     r = client.get("/static/styles.css")

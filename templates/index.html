@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>单 VLAN 环网断链改道演练台</title>
+  <title>环网演练台：断链改道 / 双 VLAN 接入口改配</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -19,24 +19,33 @@
         </svg>
       </div>
       <div>
-        <h1>单 VLAN 环网断链改道演练台</h1>
-        <p>三台成环交换机 · 每台两台主机 · 固定根桥 <b>S1</b> · 按链路成本选转发树 · 按入端口学习源 MAC</p>
+        <h1>环网演练台 · 断链改道 / 双 VLAN 接入口改配</h1>
+        <p>三台成环交换机 · 每台两台主机 · 固定根桥 <b>S1</b> · 按链路成本选转发树 · 各 VLAN 独立学址</p>
       </div>
     </div>
     <div class="top-actions">
       <span class="badge badge-root" id="rootBadge">根桥：SW1（固定）</span>
       <span class="badge" id="treeBadge">当前树：—</span>
       <button class="btn ghost" id="btnRefresh" type="button">刷新状态</button>
-      <button class="btn danger" id="btnReset" type="button">重置演练</button>
+      <button class="btn danger" id="btnReset" type="button">复位场景</button>
     </div>
   </header>
 
+  <!-- 场景切换 -->
+  <div class="scenario-bar card">
+    <div class="scenario-switch" role="group" aria-label="演练场景切换">
+      <button type="button" class="scn-btn" data-scenario="ring">单 VLAN 环网断链改道</button>
+      <button type="button" class="scn-btn" data-scenario="dual">双 VLAN 接入口改配（VLAN 10/20）</button>
+    </div>
+    <p class="hint" id="scenarioDesc"></p>
+  </div>
+
   <main class="layout">
-    <!-- 左主列：拓扑 + 发帧 + 帧记录 -->
+    <!-- 左主列：拓扑 + 改配 + 发帧 + 帧记录 -->
     <section class="col-main">
       <div class="card">
         <div class="card-head">
-          <h2>拓扑 / 转发树（点击互联线可拔插）</h2>
+          <h2>拓扑 / 转发树（点击互联线可拔插；互联线为 Trunk）</h2>
           <div class="pick-mode" role="group" aria-label="主机点选模式">
             <button type="button" class="mode-btn active" data-pick="src">点选源</button>
             <button type="button" class="mode-btn" data-pick="dst">点选目的</button>
@@ -113,36 +122,36 @@
               <text class="sw-role" text-anchor="middle" y="16" id="swrole-SW3">—</text>
             </g>
 
-            <!-- 主机节点（JS 绑定点选） -->
+            <!-- 主机节点（JS 绑定点选；副标题由 JS 按场景渲染 VLAN/MAC） -->
             <g class="host-node" data-host="H1" transform="translate(250,40)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H1</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0001</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H1">…0001</text>
             </g>
             <g class="host-node" data-host="H2" transform="translate(610,40)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H2</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0002</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H2">…0002</text>
             </g>
             <g class="host-node" data-host="H3" transform="translate(40,330)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H3</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0003</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H3">…0003</text>
             </g>
             <g class="host-node" data-host="H4" transform="translate(50,540)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H4</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0004</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H4">…0004</text>
             </g>
             <g class="host-node" data-host="H5" transform="translate(820,330)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H5</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0005</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H5">…0005</text>
             </g>
             <g class="host-node" data-host="H6" transform="translate(810,540)">
               <circle class="host-circle" r="24"/>
               <text class="host-label" text-anchor="middle" y="4">H6</text>
-              <text class="host-mac" text-anchor="middle" y="40">…0006</text>
+              <text class="host-mac" text-anchor="middle" y="40" id="hostsub-H6">…0006</text>
             </g>
           </svg>
           <div class="legend">
@@ -151,26 +160,52 @@
             <span><i class="lg-line lg-down"></i>已拔线</span>
             <span><i class="lg-line lg-flood"></i>本帧泛洪路径</span>
             <span><i class="lg-line lg-uni"></i>本帧单播路径</span>
+            <span id="vlanLegend" class="vlan-legend hidden">
+              <i class="vlan-dot v10"></i>VLAN 10 接入口
+              <i class="vlan-dot v20"></i>VLAN 20 接入口
+            </span>
           </div>
         </div>
         <div class="link-controls" id="linkControls"><!-- JS 渲染拔插按钮行 --></div>
       </div>
 
+      <!-- 双 VLAN 接入口改配（仅 dual 场景显示） -->
+      <div class="card hidden" id="reassignCard">
+        <div class="card-head">
+          <h2>双 VLAN 接入口批量改配</h2>
+          <span class="muted">同 VLAN 内 MAC 必须唯一；有冲突整批拒绝，归属/表/计数不变</span>
+        </div>
+        <div id="conflictBox" class="conflict-box hidden"></div>
+        <div class="reassign-grid" id="reassignGrid"><!-- JS 渲染每个主机的 VLAN 选择 --></div>
+        <div class="reassign-actions">
+          <div class="reassign-presets">
+            <button class="btn small" id="btnSwapH3H4" type="button">预置：H3↔H4 对调</button>
+            <button class="btn small" id="btnResetVlanForm" type="button">表单恢复当前归属</button>
+          </div>
+          <div class="reassign-policy">
+            <label class="radio-line"><input type="radio" name="macPolicy" value="keep" checked /> 保留有效表项（失效项标记）</label>
+            <label class="radio-line"><input type="radio" name="macPolicy" value="clear" /> 清除受影响 VLAN 的全部表项</label>
+          </div>
+          <button class="btn primary" id="btnApplyReassign" type="button">应用批量改配</button>
+        </div>
+        <p class="hint">H3 与 H4 的 MAC 相同（…0003）：把它们改成同一 VLAN 会触发冲突并被整批拒绝；对调（H3→20、H4→10）后同 VLAN 仍唯一，可以生效。改配本身不清零任何计数。</p>
+      </div>
+
       <div class="card send-card">
-        <div class="card-head"><h2>选择源 / 目的主机发帧</h2></div>
+        <div class="card-head"><h2>选择源主机和目的 MAC 发帧</h2></div>
         <div class="send-row">
           <label class="field">源主机
             <select id="srcSel"></select>
           </label>
           <span class="send-arrow" aria-hidden="true">➜</span>
-          <label class="field">目的主机
+          <label class="field" id="dstFieldLabel">目的主机 / MAC
             <select id="dstSel"></select>
           </label>
           <button class="btn primary big" id="btnSend" type="button">发送帧</button>
         </div>
-        <p class="hint" id="sendHint">规则：入端口学习源 MAC；目的命中有效表项则单播，未命中/表项失效只沿当前转发树泛洪；同一目标每帧最多收一次。</p>
-        <div class="guide">
-          <div class="guide-title">建议核对顺序（与 <code>scripts/verify_drill.py</code> 一致）</div>
+        <p class="hint" id="sendHint">规则：入端口在帧 VLAN 的表里学习源 MAC；目的命中有效表项则单播，未命中/表项失效只沿当前转发树泛洪；接入端口只收所属 VLAN 的帧；同一目标每帧最多收一次。</p>
+        <div class="guide" id="ringGuide">
+          <div class="guide-title">单 VLAN 建议核对顺序（与 <code>scripts/verify_drill.py</code> 一致）</div>
           <ol>
             <li><b>先学地址</b>：依次发 H1→H3、H3→H1、H3→H5、H5→H3，让三台交换机学到表项（注意 S3 会经 L13 学到 H3）。</li>
             <li><b>断线</b>：拔下 <code>L12</code>（S1↔S2），树应从 {L12,L13} 变为 {L13,L23}，L23 由阻塞转为备用树边。</li>
@@ -180,15 +215,26 @@
             <li><b>接回</b>：恢复 L12，树回到 {L12,L13}，再发 H3→H5 / H5→H3 核对路径恢复。</li>
           </ol>
         </div>
+        <div class="guide hidden" id="dualGuide">
+          <div class="guide-title">双 VLAN 建议核对顺序（与 <code>scripts/verify_dual_vlan.py</code> 一致）</div>
+          <ol>
+            <li><b>同地址收发</b>：发 H1→目的 MAC …0003 —— 帧属 VLAN 10，只可能送达同 VLAN 的 H3；H4 同 MAC 但属 VLAN 20，收不到。</li>
+            <li><b>独立学址</b>：再发 H2→…0003（VLAN 20，送达 H4），观察各交换机 VLAN 10/20 两张 MAC 表互不干扰。</li>
+            <li><b>冲突拒绝</b>：在改配面板把 H3 也改成 VLAN 20（与 H4 同 MAC 同 VLAN），应用应被整批拒绝，归属、MAC 表、计数照旧。</li>
+            <li><b>批量对调</b>：点“预置：H3↔H4 对调”后应用，H3→VLAN 20、H4→VLAN 10 生效。</li>
+            <li><b>改配后连通</b>：再发 H1→…0003，这次收件人应变成 H4（VLAN 10），且目标恰好收一次；分别试“保留表项”与“清除受影响 VLAN 表项”。</li>
+            <li><b>按 VLAN 核对</b>：用右侧 VLAN 筛选查看 MAC 表、实际收帧与各链路泛洪数；切换回单 VLAN 场景会复位全部状态。</li>
+          </ol>
+        </div>
       </div>
 
       <div class="card frames-card">
         <div class="card-head">
           <h2>每帧转发路径与收帧结果</h2>
-          <span class="muted" id="frameSummary"></span>
+          <div class="vlan-filter" id="frameVlanFilter" role="group" aria-label="帧记录 VLAN 筛选"></div>
         </div>
         <div id="frameList" class="frame-list">
-          <div class="empty">还没有帧记录。选择源/目的主机后点击“发送帧”。</div>
+          <div class="empty">还没有帧记录。选择源/目的后点击“发送帧”。</div>
         </div>
       </div>
     </section>
@@ -205,27 +251,31 @@
           <div class="stat"><span class="stat-num" id="statMac">0</span><span class="stat-label">MAC 表项</span></div>
           <div class="stat warn"><span class="stat-num" id="statStale">0</span><span class="stat-label">失效表项</span></div>
         </div>
+        <div id="vlanStatRows" class="vlan-stat-rows"></div>
         <div class="event-line" id="lastEvent">初始化中…</div>
       </div>
 
       <div class="card">
-        <h2>各互联线泛洪帧数</h2>
+        <div class="card-head">
+          <h2>各互联线泛洪帧数（Trunk）</h2>
+          <div class="vlan-filter small" id="linkVlanFilter" role="group" aria-label="链路计数 VLAN 筛选"></div>
+        </div>
         <table class="data-table" id="linkTable">
-          <thead>
-            <tr><th>链路</th><th>状态/角色</th><th class="num">泛洪</th><th class="num">单播</th><th class="num">合计</th><th>操作</th></tr>
-          </thead>
+          <thead id="linkTableHead"></thead>
           <tbody></tbody>
         </table>
-        <p class="hint">“泛洪”按该链路上由泛洪产生的帧副本计数；一帧在一条链路上至多计一次。</p>
+        <p class="hint">“泛洪”按该链路上由泛洪产生的帧副本计数；一帧在一条链路上至多计一次。双 VLAN 下可按 VLAN 筛选，链路同时承载两组 VLAN。</p>
       </div>
 
       <div class="card mac-card">
         <div class="card-head">
-          <h2>MAC 地址表（按入端口学习）</h2>
+          <h2>MAC 地址表（各 VLAN 独立学址）</h2>
+          <div class="vlan-filter small" id="macVlanFilter" role="group" aria-label="MAC 表 VLAN 筛选"></div>
         </div>
         <div class="mac-actions">
           <button class="btn warn" id="btnPrune" type="button">只删失效项</button>
           <button class="btn danger" id="btnClearMac" type="button">清空 MAC 表</button>
+          <button class="btn small hidden" id="btnClearMacVlan" type="button">清空当前 VLAN 表</button>
         </div>
         <div id="macPanels" class="mac-panels"></div>
       </div>
@@ -233,7 +283,7 @@
   </main>
 
   <footer class="footer">
-    <span>Flask 单 VLAN 环网演练 · 转发树由固定根桥与链路成本计算 · 状态仅存于服务进程内存</span>
+    <span>Flask 环网演练 · 转发树由固定根桥与链路成本计算 · 双 VLAN 场景按 VLAN 独立学址/转发 · 状态仅存于服务进程内存</span>
     <span>启动：<code>docker compose up --build</code> 或 <code>python3 server.py</code></span>
   </footer>
 
